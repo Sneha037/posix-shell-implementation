@@ -8,7 +8,12 @@ import (
 var _ = fmt.Print
 
 func main() {
-	fmt.Print("$ ")
+	//fmt.Print("$ ")
 	// TODO: Uncomment the code below to pass the first stage
 	// fmt.Print("$ ")
+
+	fmt.Print("$")
+	var name string
+	fmt.Scan(&name)
+	fmt.Printf("%s : command not found")
 }

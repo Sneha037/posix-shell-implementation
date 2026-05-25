@@ -8,6 +8,7 @@ import (
 var _ = fmt.Print
 
 func main() {
+	fmt.Print("$ ")
 	// TODO: Uncomment the code below to pass the first stage
 	// fmt.Print("$ ")
 }

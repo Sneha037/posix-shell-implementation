@@ -27,7 +27,7 @@ func main() {
 			return
 		} else if strings.HasPrefix(name, "echo") {
 			//strings.CutPrefix(name, "echo ")
-			name = name[len("echo"):len(name)]
+			name = strings.TrimSpace(name[len("echo"):len(name)])
 			fmt.Println(name)
 		} else {
 			fmt.Printf("%s: command not found\n", name)

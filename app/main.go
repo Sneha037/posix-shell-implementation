@@ -14,7 +14,7 @@ func main() {
 	for {
 		fmt.Print("$ ")
 		var name string
-		fmt.Scanln(&name)
+		fmt.Scan(&name)
 		fmt.Printf("%s: command not found", name)
 	}
 }

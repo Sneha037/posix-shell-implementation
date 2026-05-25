@@ -12,7 +12,7 @@ func main() {
 	// TODO: Uncomment the code below to pass the first stage
 	// fmt.Print("$ ")
 
-	fmt.Print("$  ")
+	fmt.Print("$ ")
 	var name string
 	fmt.Scan(&name)
 	fmt.Printf("%s : command not found")

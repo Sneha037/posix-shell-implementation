@@ -15,6 +15,9 @@ func main() {
 		fmt.Print("$ ")
 		var name string
 		fmt.Scanln(&name)
+		if name == "exit" {
+			return
+		}
 		fmt.Printf("%s: command not found\n", name)
 	}
 }

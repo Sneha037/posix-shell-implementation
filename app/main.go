@@ -50,10 +50,16 @@ func main() {
 				os.Stderr.WriteString("No path provided with cd command.\n")
 				continue
 			}
-			path, err := exec.LookPath(args[0])
+			/* path, err := exec.LookPath(args[0])
 			if path != "" {
 				os.Chdir(path)
 			} else if err != nil {
+				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
+			}
+			*/
+			err := os.Chdir(args[0])
+
+			if err != nil {
 				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
 			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {

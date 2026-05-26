@@ -51,10 +51,10 @@ func main() {
 				continue
 			}
 			path, err := exec.LookPath(args[0])
-			if err != nil {
-				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
-			} else if path != "" {
+			if path != "" {
 				os.Chdir(path)
+			} else if err != nil {
+				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
 			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
 			cmd := exec.Command(command, args...)

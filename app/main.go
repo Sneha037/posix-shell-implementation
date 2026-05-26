@@ -5,52 +5,51 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"slices"
 	"strings"
 )
-
-// Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
-var _ = fmt.Print
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
-	commands := []string{"echo", "exit", "type"}
-
-	//extensions := []string{"", ".exe", ".cmd", ".bat"}
-
-	//pathEnv := os.Getenv("PATH")
-	//paths := filepath.SplitList(pathEnv)
-	//fmt.Print("$ ")
-	// TODO: Uncomment the code below to pass the first stage
-	//fmt.Print("$ ")
 	for {
 		fmt.Print("$ ")
-		var name string
-		//fmt.Scanln(&name)
-		name, _ = reader.ReadString('\n')
-		//fmt.Println(name)
-		name = strings.TrimSpace(name)
 
-		if name == "exit" {
+		input, err := reader.ReadString('\n')
+
+		if err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
 			return
-		} else if strings.HasPrefix(name, "echo") {
-			//strings.CutPrefix(name, "echo ")
-			name = strings.TrimSpace(name[len("echo"):len(name)])
-			fmt.Println(name)
-		} else if strings.HasPrefix(name, "type") {
-			name = strings.TrimSpace(name[len("type"):len(name)])
-			if slices.Contains(commands, name) {
-				fmt.Printf("%s is a shell builtin\n", name)
-			} else {
-				if path, _ := exec.LookPath(name); path != "" {
-					fmt.Printf("%s is %s\n", name, path)
-				} else {
-					fmt.Printf("%s: not found\n", name)
-				}
-			}
-		} else {
-			fmt.Printf("%s: command not found\n", name)
 		}
+
+		if len(input) < 1 {
+			return
+		}
+
+		vars := strings.Split(strings.TrimSpace(input), " ")
+		command := vars[0]
+		args := vars[1:]
+
+		if strings.HasPrefix(command, "exit") {
+			os.Exit(0)
+		} else if strings.HasPrefix(command, "echo") {
+			fmt.Println(strings.Join(args, " "))
+		} else if strings.HasPrefix(command, "type") {
+			handleType(args)
+		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
+			cmd := exec.Command(command, args...)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			cmd.Run()
+		}
+	}
+}
+
+func handleType(args []string) {
+	if args[0] == "echo" || args[0] == "exit" || args[0] == "type" {
+		fmt.Printf("%s is a shell builtin\n", args[0])
+	} else if path, _ := exec.LookPath(strings.TrimSpace(args[0])); path != "" {
+		fmt.Printf("%s is %s\n", args[0], path)
+	} else {
+		fmt.Printf("%s: not found\n", args[0])
 	}
 }

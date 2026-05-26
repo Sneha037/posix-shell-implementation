@@ -5,11 +5,14 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 )
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
+
+	builtins := []string{"echo", "exit", "type", "pwd"}
 
 	for {
 		fmt.Print("$ ")
@@ -34,7 +37,7 @@ func main() {
 		} else if strings.HasPrefix(command, "echo") {
 			fmt.Println(strings.Join(args, " "))
 		} else if strings.HasPrefix(command, "type") {
-			handleType(args)
+			handleType(args, builtins)
 		} else if strings.HasPrefix(command, "pwd") {
 			path, err := os.Getwd()
 			if err != nil {
@@ -53,8 +56,8 @@ func main() {
 	}
 }
 
-func handleType(args []string) {
-	if args[0] == "echo" || args[0] == "exit" || args[0] == "type" {
+func handleType(args []string, builtins []string) {
+	if slices.Contains(builtins, args[0]) {
 		fmt.Printf("%s is a shell builtin\n", args[0])
 	} else if path, _ := exec.LookPath(strings.TrimSpace(args[0])); path != "" {
 		fmt.Printf("%s is %s\n", args[0], path)

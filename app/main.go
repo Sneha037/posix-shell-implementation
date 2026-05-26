@@ -45,6 +45,17 @@ func main() {
 			} else {
 				fmt.Println(path)
 			}
+		} else if strings.HasPrefix(command, "cd") {
+			if len(args) < 1 {
+				os.Stderr.WriteString("No path provided with cd command.\n")
+				continue
+			}
+			path, err := exec.LookPath(args[0])
+			if err != nil {
+				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
+			} else if path != "" {
+				os.Chdir(path)
+			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
 			cmd := exec.Command(command, args...)
 			cmd.Stdout = os.Stdout

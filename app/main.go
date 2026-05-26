@@ -35,6 +35,13 @@ func main() {
 			fmt.Println(strings.Join(args, " "))
 		} else if strings.HasPrefix(command, "type") {
 			handleType(args)
+		} else if strings.HasPrefix(command, "pwd") {
+			path, err := os.Getwd()
+			if err != nil {
+				os.Stderr.WriteString(err.Error() + "\n")
+			} else {
+				fmt.Println(path)
+			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
 			cmd := exec.Command(command, args...)
 			cmd.Stdout = os.Stdout

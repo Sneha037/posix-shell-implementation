@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"slices"
 	"strings"
 )
@@ -15,6 +16,11 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 
 	commands := []string{"echo", "exit", "type"}
+
+	//extensions := []string{"", ".exe", ".cmd", ".bat"}
+
+	//pathEnv := os.Getenv("PATH")
+	//paths := filepath.SplitList(pathEnv)
 	//fmt.Print("$ ")
 	// TODO: Uncomment the code below to pass the first stage
 	//fmt.Print("$ ")
@@ -37,7 +43,11 @@ func main() {
 			if slices.Contains(commands, name) {
 				fmt.Printf("%s is a shell builtin\n", name)
 			} else {
-				fmt.Printf("%s: not found\n", name)
+				if path, _ := exec.LookPath(name); path != "" {
+					fmt.Printf("%s is %s\n", name, path)
+				} else {
+					fmt.Printf("%s: not found\n", name)
+				}
 			}
 		} else {
 			fmt.Printf("%s: command not found\n", name)

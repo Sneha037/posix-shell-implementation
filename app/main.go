@@ -73,7 +73,7 @@ func main() {
 						output = file
 					}
 				}
-
+				i++
 			} else if args[i] == ">" || args[i] == "1>" {
 				if i+1 >= len(args) {
 					fmt.Println("missing file specification after redirection operator")

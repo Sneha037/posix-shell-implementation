@@ -14,8 +14,10 @@ import (
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
+	var output *os.File = os.Stdout
+
 	builtins := []string{"echo", "exit", "type", "pwd", "cd"}
-	fmt.Println(exec.LookPath("cat"))
+	//fmt.Println(exec.LookPath("cat"))
 
 	for {
 		fmt.Print("$ ")
@@ -46,30 +48,46 @@ func main() {
 		command := vars[0]
 		args := vars[1:]
 
-		if strings.HasPrefix(command, "exit") {
-			os.Exit(0)
-		} else if strings.HasPrefix(command, "echo") {
-			l := len(args)
-			if args[l-2] == ">" || args[l-2] == "1>" {
-				file, err := os.Create(args[l-1])
+		i := 0
+
+		var cleanArgs []string
+
+		for i < len(args) {
+			if args[i] == ">" || args[i] == "1>" {
+				if i+1 >= len(args) {
+					fmt.Println("missing file specification after redirection operator")
+					return
+				}
+				file, err := os.Create(args[i+1])
+
 				if err != nil {
 					os.Stderr.WriteString(err.Error() + "\n")
+					continue
 				} else {
 					defer file.Close()
 				}
-				writer := bufio.NewWriter(file)
-				defer writer.Flush()
 
-				writer.WriteString(strings.Join(args[:l-2], " "))
+				output = file
+				i++
+			} else {
+				cleanArgs = append(cleanArgs, args[i])
 			}
+			i++
+		}
+		args = cleanArgs
+
+		if strings.HasPrefix(command, "exit") {
+			os.Exit(0)
+		} else if strings.HasPrefix(command, "echo") {
+			fmt.Fprint(output, strings.Join(cleanArgs, "\n"))
 		} else if strings.HasPrefix(command, "type") {
-			handleType(args, builtins)
+			handleType(output, args, builtins)
 		} else if strings.HasPrefix(command, "pwd") {
 			path, err := os.Getwd()
 			if err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 			} else {
-				fmt.Println(path)
+				fmt.Fprintf(output, path)
 			}
 		} else if strings.HasPrefix(command, "cd") {
 			if len(args) < 1 {
@@ -111,12 +129,12 @@ func main() {
 	}
 }
 
-func handleType(args []string, builtins []string) {
+func handleType(output *os.File, args []string, builtins []string) {
 	if slices.Contains(builtins, args[0]) {
-		fmt.Printf("%s is a shell builtin\n", args[0])
+		fmt.Fprintf(output, "%s is a shell builtin\n", args[0])
 	} else if path, _ := exec.LookPath(strings.TrimSpace(args[0])); path != "" {
-		fmt.Printf("%s is %s\n", args[0], path)
+		fmt.Fprintf(output, "%s is %s\n", args[0], path)
 	} else {
-		fmt.Printf("%s: not found\n", args[0])
+		fmt.Fprintf(output, "%s: not found\n", args[0])
 	}
 }

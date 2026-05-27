@@ -79,7 +79,7 @@ func main() {
 		if strings.HasPrefix(command, "exit") {
 			os.Exit(0)
 		} else if strings.HasPrefix(command, "echo") {
-			fmt.Fprint(output, strings.Join(cleanArgs, "\n"))
+			fmt.Fprintln(output, strings.Join(cleanArgs, " "))
 		} else if strings.HasPrefix(command, "type") {
 			handleType(output, args, builtins)
 		} else if strings.HasPrefix(command, "pwd") {
@@ -87,7 +87,7 @@ func main() {
 			if err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 			} else {
-				fmt.Fprintf(output, path)
+				fmt.Fprintf(output, "%s\n", path)
 			}
 		} else if strings.HasPrefix(command, "cd") {
 			if len(args) < 1 {

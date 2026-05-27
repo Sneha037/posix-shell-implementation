@@ -57,7 +57,19 @@ func main() {
 				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
 			}
 			*/
-			err := os.Chdir(args[0])
+			var err error
+			home, e := os.UserHomeDir()
+
+			if e != nil {
+				os.Stderr.WriteString(e.Error() + "\n")
+				continue
+			}
+
+			if args[0] == "~" {
+				err = os.Chdir(home)
+			} else {
+				err = os.Chdir(args[0])
+			}
 
 			if err != nil {
 				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])

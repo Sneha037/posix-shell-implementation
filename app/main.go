@@ -14,12 +14,12 @@ import (
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
-	var output *os.File = os.Stdout
-
 	builtins := []string{"echo", "exit", "type", "pwd", "cd"}
 	//fmt.Println(exec.LookPath("cat"))
 
 	for {
+		var output *os.File = os.Stdout
+
 		fmt.Print("$ ")
 
 		input, err := reader.ReadString('\n')
@@ -120,7 +120,7 @@ func main() {
 			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
 			cmd := exec.Command(command, args...)
-			cmd.Stdout = os.Stdout
+			cmd.Stdout = output
 			cmd.Stderr = os.Stderr
 			cmd.Run()
 		} else {

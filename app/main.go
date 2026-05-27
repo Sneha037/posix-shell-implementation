@@ -90,6 +90,26 @@ func main() {
 
 				output = file
 				i++
+			} else if args[i] == "2>>" {
+				if i+1 >= len(args) {
+					fmt.Println("missing file specification after redirection operator")
+					return
+				}
+
+				_, err := os.Stat(args[i+1])
+				if err != nil {
+					errorOutput, _ = os.Create(args[i+1])
+				} else {
+					file, e := os.OpenFile(args[i+1], os.O_WRONLY|os.O_APPEND, 0644)
+
+					if e != nil {
+						errorOutput, _ = os.Create(args[i+1])
+					} else {
+						defer file.Close()
+						errorOutput = file
+					}
+				}
+				i++
 			} else if args[i] == "2>" {
 				if i+1 >= len(args) {
 					fmt.Println("missing file specification after redirection operator")

@@ -7,12 +7,14 @@ import (
 	"os/exec"
 	"slices"
 	"strings"
+
+	"github.com/google/shlex"
 )
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
-	builtins := []string{"echo", "exit", "type", "pwd"}
+	builtins := []string{"echo", "exit", "type", "pwd", "cd"}
 
 	for {
 		fmt.Print("$ ")
@@ -28,7 +30,18 @@ func main() {
 			return
 		}
 
+		/* Should use shlex instead of strings.Split or strings.Fields because we need to preserve Quoting.
+		There should be shell lexical analysis used and that is provided by the shlex Go library
 		vars := strings.Split(strings.TrimSpace(input), " ")
+		*/
+
+		vars, err := shlex.Split(input)
+
+		if err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			continue
+		}
+
 		command := vars[0]
 		args := vars[1:]
 

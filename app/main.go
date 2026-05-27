@@ -86,6 +86,7 @@ func main() {
 				}
 
 				errorOutput = file
+				i++
 			} else {
 				cleanArgs = append(cleanArgs, args[i])
 			}
@@ -147,6 +148,7 @@ func main() {
 			cmd := exec.Command(command, args...)
 			cmd.Stdout = output
 			cmd.Stderr = errorOutput
+			cmd.Stdin = os.Stdin
 			cmd.Run()
 		} else {
 			fmt.Printf("%s: command not found\n", command)

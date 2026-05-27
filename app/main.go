@@ -54,7 +54,7 @@ func main() {
 		var cleanArgs []string
 
 		for i < len(args) {
-			if args[i] == ">>" {
+			if args[i] == ">>" || args[i] == "1>>" {
 				if i+1 >= len(args) {
 					fmt.Println("missing file specification after redirection output")
 					return

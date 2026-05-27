@@ -15,6 +15,7 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 
 	builtins := []string{"echo", "exit", "type", "pwd", "cd"}
+	fmt.Println(exec.LookPath("cat"))
 
 	for {
 		fmt.Print("$ ")
@@ -48,7 +49,19 @@ func main() {
 		if strings.HasPrefix(command, "exit") {
 			os.Exit(0)
 		} else if strings.HasPrefix(command, "echo") {
-			fmt.Println(strings.Join(args, " "))
+			l := len(args)
+			if args[l-2] == ">" || args[l-2] == "1>" {
+				file, err := os.Create(args[l-1])
+				if err != nil {
+					os.Stderr.WriteString(err.Error() + "\n")
+				} else {
+					defer file.Close()
+				}
+				writer := bufio.NewWriter(file)
+				defer writer.Flush()
+
+				writer.WriteString(strings.Join(args[:l-2], " "))
+			}
 		} else if strings.HasPrefix(command, "type") {
 			handleType(args, builtins)
 		} else if strings.HasPrefix(command, "pwd") {

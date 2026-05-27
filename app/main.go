@@ -19,6 +19,7 @@ func main() {
 
 	for {
 		var output *os.File = os.Stdout
+		var errorOutput *os.File = os.Stderr
 
 		fmt.Print("$ ")
 
@@ -69,6 +70,22 @@ func main() {
 
 				output = file
 				i++
+			} else if args[i] == "2>" {
+				if i+1 >= len(args) {
+					fmt.Println("missing file specification after redirection operator")
+					return
+				}
+
+				file, err := os.Create(args[i+1])
+
+				if err != nil {
+					os.Stderr.WriteString(err.Error() + "\n")
+					continue
+				} else {
+					defer file.Close()
+				}
+
+				errorOutput = file
 			} else {
 				cleanArgs = append(cleanArgs, args[i])
 			}
@@ -76,20 +93,28 @@ func main() {
 		}
 		args = cleanArgs
 
-		if strings.HasPrefix(command, "exit") {
+		if command == "exit" {
 			os.Exit(0)
-		} else if strings.HasPrefix(command, "echo") {
-			fmt.Fprintln(output, strings.Join(cleanArgs, " "))
-		} else if strings.HasPrefix(command, "type") {
-			handleType(output, args, builtins)
-		} else if strings.HasPrefix(command, "pwd") {
+		} else if command == "echo" {
+			_, err := fmt.Fprintln(output, strings.Join(cleanArgs, " "))
+
+			if err != nil {
+				fmt.Fprintf(errorOutput, "%v\n", err)
+			}
+		} else if command == "type" {
+			handleType(output, errorOutput, args, builtins)
+		} else if command == "pwd" {
 			path, err := os.Getwd()
 			if err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 			} else {
-				fmt.Fprintf(output, "%s\n", path)
+				_, e := fmt.Fprintf(output, "%s\n", path)
+
+				if e != nil {
+					fmt.Fprintf(errorOutput, "%v\n", e)
+				}
 			}
-		} else if strings.HasPrefix(command, "cd") {
+		} else if command == "cd" {
 			if len(args) < 1 {
 				os.Stderr.WriteString("No path provided with cd command.\n")
 				continue
@@ -116,12 +141,12 @@ func main() {
 			}
 
 			if err != nil {
-				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
+				fmt.Fprintf(errorOutput, "%s: %s: No such file or directory\n", command, args[0])
 			}
 		} else if _, err := exec.LookPath(strings.TrimSpace(command)); err == nil {
 			cmd := exec.Command(command, args...)
 			cmd.Stdout = output
-			cmd.Stderr = os.Stderr
+			cmd.Stderr = errorOutput
 			cmd.Run()
 		} else {
 			fmt.Printf("%s: command not found\n", command)
@@ -129,12 +154,17 @@ func main() {
 	}
 }
 
-func handleType(output *os.File, args []string, builtins []string) {
+func handleType(output *os.File, errorOutput *os.File, args []string, builtins []string) {
+	var err error
 	if slices.Contains(builtins, args[0]) {
-		fmt.Fprintf(output, "%s is a shell builtin\n", args[0])
+		_, err = fmt.Fprintf(output, "%s is a shell builtin\n", args[0])
 	} else if path, _ := exec.LookPath(strings.TrimSpace(args[0])); path != "" {
-		fmt.Fprintf(output, "%s is %s\n", args[0], path)
+		_, err = fmt.Fprintf(output, "%s is %s\n", args[0], path)
 	} else {
-		fmt.Fprintf(output, "%s: not found\n", args[0])
+		_, err = fmt.Fprintf(output, "%s: not found\n", args[0])
+	}
+
+	if err != nil {
+		fmt.Fprintf(errorOutput, "%v\n", err)
 	}
 }

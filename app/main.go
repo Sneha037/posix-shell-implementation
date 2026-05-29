@@ -1,31 +1,62 @@
 package main
 
 import (
-	"bufio"
+	//"bufio"
 	"fmt"
 	"os"
 	"os/exec"
 	"slices"
 	"strings"
 
+	"github.com/chzyer/readline"
 	"github.com/google/shlex"
 )
 
 func main() {
-	reader := bufio.NewReader(os.Stdin)
+	//reader := bufio.NewReader(os.Stdin)
 
 	builtins := []string{"echo", "exit", "type", "pwd", "cd"}
 	//fmt.Println(exec.LookPath("cat"))
+
+	autoCompleter := readline.NewPrefixCompleter(
+		readline.PcItem("echo"),
+		readline.PcItem("exit"),
+	)
+
+	r1, er := readline.NewEx(&readline.Config{
+		Prompt:          "$ ",
+		AutoComplete:    autoCompleter,
+		InterruptPrompt: "^C",
+	})
+
+	if er != nil {
+		fmt.Fprintf(os.Stderr, "error initializing readline: %v\n", er)
+		return
+	}
+
+	defer func() {
+		if err := r1.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error closing realine: %v\n", err)
+		}
+	}()
 
 	for {
 		var output *os.File = os.Stdout
 		var errorOutput *os.File = os.Stderr
 
-		fmt.Print("$ ")
+		//fmt.Print("$ ")
 
-		input, err := reader.ReadString('\n')
+		input, err := r1.Readline()
 
 		if err != nil {
+			/*os.Stderr.WriteString(err.Error() + "\n")
+			return
+			*/
+			if err == readline.ErrInterrupt {
+				fmt.Println("Interrupted")
+				continue
+			}
+
 			os.Stderr.WriteString(err.Error() + "\n")
 			return
 		}
